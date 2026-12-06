@@ -1,0 +1,479 @@
+{
+  "tesserae_compat": "1.x",
+  "name": "ISS World Tracker",
+  "version": "0.3.0",
+  "kind": "widget",
+  "description": "Where the ISS is right now on NASA's Blue Marble map for this month, its ground track for the next orbits, and when it next passes over your place. From NASA JSC's public ISS ephemeris (no API key), with optional toilet tank levels from NASA's ISS Live! telemetry.",
+  "icon": "ph-globe-hemisphere-west",
+  "category": "places",
+  "locales": [
+    "en"
+  ],
+  "supports": {
+    "sizes": [
+      "xs",
+      "sm",
+      "md",
+      "lg"
+    ]
+  },
+  "cell_options": [
+    {
+      "name": "orbits",
+      "type": "select",
+      "label": "Orbits ahead",
+      "default": "3",
+      "help": "How many upcoming laps of the ISS to draw on the map, one line each (a lap takes about 93 minutes).",
+      "choices": [
+        {
+          "value": "1",
+          "label": "1 orbit"
+        },
+        {
+          "value": "2",
+          "label": "2 orbits"
+        },
+        {
+          "value": "3",
+          "label": "3 orbits"
+        },
+        {
+          "value": "4",
+          "label": "4 orbits"
+        },
+        {
+          "value": "5",
+          "label": "5 orbits"
+        }
+      ]
+    },
+    {
+      "name": "layout",
+      "type": "select",
+      "label": "Layout",
+      "default": "details",
+      "help": "Full map fills the whole cell with the map, with the time and the ISS position small in a corner. For edge to edge on the panel, also set this cell's padding to 0.",
+      "choices": [
+        {
+          "value": "details",
+          "label": "Map and details"
+        },
+        {
+          "value": "full",
+          "label": "Full map"
+        }
+      ]
+    },
+    {
+      "name": "zoom",
+      "type": "select",
+      "label": "Zoom",
+      "default": "1",
+      "help": "Zoom in on the map. It centres on what 'Centre on' (under More options) picks: the ISS unless you change it.",
+      "choices": [
+        {
+          "value": "1",
+          "label": "Whole world"
+        },
+        {
+          "value": "1.5",
+          "label": "1.5×"
+        },
+        {
+          "value": "2",
+          "label": "2×"
+        },
+        {
+          "value": "3",
+          "label": "3×"
+        },
+        {
+          "value": "4",
+          "label": "4×"
+        }
+      ]
+    },
+    {
+      "name": "pin",
+      "type": "boolean",
+      "label": "Pin my place",
+      "default": true,
+      "help": "Mark a place on the map. It uses the place below, or the location in Settings when that is empty."
+    },
+    {
+      "name": "location",
+      "type": "location_search",
+      "label": "Place",
+      "default": "",
+      "help": "Search a city, or paste a 'lat, lon' pair. Leave empty to use the location from Settings.",
+      "show_if": {
+        "pin": true
+      }
+    },
+    {
+      "name": "next_pass",
+      "type": "boolean",
+      "label": "Next pass",
+      "default": true,
+      "help": "Show when the ISS next flies over the pinned place.",
+      "show_if": {
+        "pin": true
+      }
+    },
+    {
+      "name": "toilet",
+      "type": "boolean",
+      "label": "Toilet level",
+      "default": false,
+      "help": "How full the station's toilet tanks are: the urine tank the toilet drains into, and the waste-water tank. Live from NASA's ISS Live! telemetry; checked every 10 minutes."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "label": "Place name",
+      "default": "",
+      "placeholder": "Home",
+      "help": "Auto-filled from the place you pick.",
+      "show_if": {
+        "pin": true
+      },
+      "advanced": true
+    },
+    {
+      "name": "passes",
+      "type": "select",
+      "label": "Passes",
+      "default": "all",
+      "help": "Visible passes are the ones you can see with your own eyes: the ISS still in sunlight while your sky is dark. They can be days apart.",
+      "choices": [
+        {
+          "value": "all",
+          "label": "Any pass overhead"
+        },
+        {
+          "value": "visible",
+          "label": "Only visible passes"
+        }
+      ],
+      "show_if": {
+        "pin": true,
+        "next_pass": true
+      },
+      "advanced": true
+    },
+    {
+      "name": "min_elevation",
+      "type": "number",
+      "label": "Lowest pass",
+      "default": 10,
+      "help": "Degrees above the horizon the ISS has to climb to count as a pass. 10 clears most rooftops and trees.",
+      "show_if": {
+        "pin": true,
+        "next_pass": true
+      },
+      "advanced": true
+    },
+    {
+      "name": "units",
+      "type": "select",
+      "label": "Units",
+      "default": "metric",
+      "choices": [
+        {
+          "value": "metric",
+          "label": "Metric (km, km/h)"
+        },
+        {
+          "value": "imperial",
+          "label": "Imperial (mi, mph)"
+        }
+      ],
+      "advanced": true
+    },
+    {
+      "name": "centre",
+      "type": "select",
+      "label": "Centre on",
+      "default": "iss",
+      "help": "Which longitude sits in the middle of the map. Small cells crop the sides, so following the ISS keeps it in view.",
+      "choices": [
+        {
+          "value": "iss",
+          "label": "The ISS"
+        },
+        {
+          "value": "place",
+          "label": "My place"
+        },
+        {
+          "value": "fixed",
+          "label": "Greenwich (0°)"
+        }
+      ],
+      "advanced": true
+    },
+    {
+      "name": "map_month",
+      "type": "select",
+      "label": "Map season",
+      "default": "auto",
+      "help": "NASA's Blue Marble has one picture per month, with that month's snow and vegetation.",
+      "choices": [
+        {
+          "value": "auto",
+          "label": "This month"
+        },
+        {
+          "value": "1",
+          "label": "January"
+        },
+        {
+          "value": "2",
+          "label": "February"
+        },
+        {
+          "value": "3",
+          "label": "March"
+        },
+        {
+          "value": "4",
+          "label": "April"
+        },
+        {
+          "value": "5",
+          "label": "May"
+        },
+        {
+          "value": "6",
+          "label": "June"
+        },
+        {
+          "value": "7",
+          "label": "July"
+        },
+        {
+          "value": "8",
+          "label": "August"
+        },
+        {
+          "value": "9",
+          "label": "September"
+        },
+        {
+          "value": "10",
+          "label": "October"
+        },
+        {
+          "value": "11",
+          "label": "November"
+        },
+        {
+          "value": "12",
+          "label": "December"
+        }
+      ],
+      "advanced": true
+    },
+    {
+      "name": "iss_colour",
+      "type": "select",
+      "label": "ISS colour",
+      "default": "accent-1",
+      "help": "Colour of the ISS marker. Theme colours follow the dashboard's theme and print cleanly on every panel. A custom colour is fixed, and is dithered on panels that lack it.",
+      "choices": [
+        {
+          "value": "accent-1",
+          "label": "Theme accent 1 (alert)"
+        },
+        {
+          "value": "accent-2",
+          "label": "Theme accent 2 (warning)"
+        },
+        {
+          "value": "accent-3",
+          "label": "Theme accent 3 (positive)"
+        },
+        {
+          "value": "accent-4",
+          "label": "Theme accent 4 (primary)"
+        },
+        {
+          "value": "accent-5",
+          "label": "Theme accent 5 (secondary)"
+        },
+        {
+          "value": "accent-6",
+          "label": "Theme accent 6"
+        },
+        {
+          "value": "ink",
+          "label": "Text colour"
+        },
+        {
+          "value": "paper",
+          "label": "Background colour"
+        },
+        {
+          "value": "custom",
+          "label": "Custom colour…"
+        }
+      ],
+      "advanced": true
+    },
+    {
+      "name": "iss_colour_custom",
+      "type": "color",
+      "label": "ISS custom colour",
+      "default": "#c8553d",
+      "show_if": {
+        "iss_colour": "custom"
+      },
+      "advanced": true
+    },
+    {
+      "name": "pin_colour",
+      "type": "select",
+      "label": "Pin colour",
+      "default": "accent-4",
+      "help": "Colour of your place's pin. Theme colours follow the dashboard's theme and print cleanly on every panel. A custom colour is fixed, and is dithered on panels that lack it.",
+      "choices": [
+        {
+          "value": "accent-1",
+          "label": "Theme accent 1 (alert)"
+        },
+        {
+          "value": "accent-2",
+          "label": "Theme accent 2 (warning)"
+        },
+        {
+          "value": "accent-3",
+          "label": "Theme accent 3 (positive)"
+        },
+        {
+          "value": "accent-4",
+          "label": "Theme accent 4 (primary)"
+        },
+        {
+          "value": "accent-5",
+          "label": "Theme accent 5 (secondary)"
+        },
+        {
+          "value": "accent-6",
+          "label": "Theme accent 6"
+        },
+        {
+          "value": "ink",
+          "label": "Text colour"
+        },
+        {
+          "value": "paper",
+          "label": "Background colour"
+        },
+        {
+          "value": "custom",
+          "label": "Custom colour…"
+        }
+      ],
+      "show_if": {
+        "pin": true
+      },
+      "advanced": true
+    },
+    {
+      "name": "pin_colour_custom",
+      "type": "color",
+      "label": "Pin custom colour",
+      "default": "#2a7f86",
+      "show_if": {
+        "pin_colour": "custom"
+      },
+      "advanced": true
+    },
+    {
+      "name": "line_colours",
+      "type": "select",
+      "label": "Line colours",
+      "default": "theme",
+      "help": "One colour per orbit, or every orbit in one colour with the later ones dashed.",
+      "choices": [
+        {
+          "value": "theme",
+          "label": "A colour per orbit"
+        },
+        {
+          "value": "single",
+          "label": "One colour, later orbits dashed"
+        }
+      ],
+      "advanced": true
+    },
+    {
+      "name": "line_colour",
+      "type": "select",
+      "label": "Line colour",
+      "default": "accent-1",
+      "help": "Theme colours follow the dashboard's theme and print cleanly on every panel. A custom colour is fixed, and is dithered on panels that lack it.",
+      "choices": [
+        {
+          "value": "accent-1",
+          "label": "Theme accent 1 (alert)"
+        },
+        {
+          "value": "accent-2",
+          "label": "Theme accent 2 (warning)"
+        },
+        {
+          "value": "accent-3",
+          "label": "Theme accent 3 (positive)"
+        },
+        {
+          "value": "accent-4",
+          "label": "Theme accent 4 (primary)"
+        },
+        {
+          "value": "accent-5",
+          "label": "Theme accent 5 (secondary)"
+        },
+        {
+          "value": "accent-6",
+          "label": "Theme accent 6"
+        },
+        {
+          "value": "ink",
+          "label": "Text colour"
+        },
+        {
+          "value": "paper",
+          "label": "Background colour"
+        },
+        {
+          "value": "custom",
+          "label": "Custom colour…"
+        }
+      ],
+      "show_if": {
+        "line_colours": "single"
+      },
+      "advanced": true
+    },
+    {
+      "name": "line_colour_custom",
+      "type": "color",
+      "label": "Line custom colour",
+      "default": "#c8553d",
+      "show_if": {
+        "line_colour": "custom"
+      },
+      "advanced": true
+    }
+  ],
+  "render": {
+    "dither": "floyd-steinberg",
+    "needs_network": true
+  },
+  "requires": [
+    "network:nasa-public-data.s3.amazonaws.com",
+    "network:assets.science.nasa.gov",
+    "network:push.lightstreamer.com"
+  ]
+}
