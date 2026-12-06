@@ -4,7 +4,11 @@ Where the International Space Station is right now, drawn on NASA's Blue
 Marble map for the current month, with its ground track for the next few
 orbits and the time it next passes over your place.
 
-![ISS World Tracker at lg](https://raw.githubusercontent.com/dmellok/tesserae-widgets/main/screenshots/iss_tracker/lg.png)
+![ISS World Tracker: map and details, large cell](screenshots/lg.png)
+
+| Full map | One line colour, zoomed 2× | Small cells |
+|---|---|---|
+| ![Full map layout](screenshots/extra-1.png) | ![Custom colours, zoom 2×](screenshots/extra-2.png) | ![Medium cell](screenshots/md.png) ![Small cell](screenshots/sm.png) ![Extra-small cell](screenshots/xs.png) |
 
 ## What it shows
 
